@@ -1,0 +1,12 @@
+# bugs' target #8 (29 Nov). Contract: include/mosquitto/libmosquitto.h "libmosquitto provides thread safe operation, with the
+# exception of mosquitto_lib_init". Threads: client network thread (lib/thread_mosq.c, mosquitto_loop_start) in test/lib/c/*loop-start*.
+# TLS off (OpenSSL would be uninstrumented). Known open TSan reports to dedup against: #2444 (client lib), #3564 (03-publish-loop-start).
+name = "mosquitto"
+repo = "https://github.com/eclipse-mosquitto/mosquitto"
+commit = "7ae66ca5cf5e75dca18ba2f6cbdd21453c8e51a5"
+apt = ["libcjson-dev", "libgtest-dev", "libgmock-dev", "python3", "libcunit1-dev", "libsqlite3-dev", "uthash-dev", "libedit-dev", "libargon2-dev"]
+build = "cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DWITH_TLS=OFF -DWITH_TLS_PSK=OFF -DWITH_WEBSOCKETS=OFF -DWITH_DOCS=OFF -DWITH_LIB_CPP=OFF -DWITH_CTRL_SHELL=OFF -DWITH_PARALLEL_TESTS=OFF -DWITH_SRV=OFF -DWITH_HTTP_API=OFF -DWITH_PLUGINS=OFF -DCMAKE_C_FLAGS='-fsanitize=thread -g -O1' -DCMAKE_CXX_FLAGS='-fsanitize=thread -g -O1' -DCMAKE_EXE_LINKER_FLAGS=-fsanitize=thread -DCMAKE_SHARED_LINKER_FLAGS=-fsanitize=thread && cmake --build build -j2"
+test = "ctest --test-dir build --timeout 300 -j1 --output-on-failure"
+ctest_include = "^lib-"
+runs = 20
+timeout = 2400
